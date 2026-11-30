@@ -1,0 +1,53 @@
+---
+layout: runbook
+title: '#4471 · three problems, not one'
+owner: GZyl
+status: open
+reviewed: 2026-11-30
+signature: GZyl
+---
+
+<script>
+  import ProblemTable from '#lib/kb/ProblemTable.svelte';
+  import Callout from '#lib/kb/Callout.svelte';
+  import RenderStamp from '#lib/kb/RenderStamp.svelte';
+
+  const repo = 'https://github.com/GZyl/mega-s01e03-kb/issues';
+  const problems = [
+    { key: 'parser', label: 'Shared parser reads day-first dates month first', issue: `${repo}/1` },
+    { key: 'hint', label: 'booking-v3 form hint says MM/DD/YYYY', issue: `${repo}/2` },
+    { key: 'one-day', label: 'Dates shift by one day (time zone)', issue: `${repo}/3` },
+  ];
+</script>
+
+[#4471](/kb/incidents/4471) holds every report about dates, merged by subject line
+([decision 0001](/kb/decisions/0001-dedupe-by-subject)). Read by tenant, channel and body, it is
+three problems with three fixes. Each has its own issue.
+
+<Callout kind="warn">
+Not one known issue. Fixing the parser leaves the other two open.
+</Callout>
+
+## The problems
+
+<ProblemTable ticket={4471} {problems} />
+
+## How to tell them apart
+
+- **Parser.** Day and month swap (7 April → 4 July). Any channel except a booking-v3 form. Every
+  tenant on file writes the day first, so every tenant has it.
+- **Form hint.** Day and month swap too, but only for reports sent through the form of a tenant on
+  booking-v3. The hint under the date field tells people to type the month first, and the form reads
+  the day first. A fix in the parser does not touch it.
+- **One-day shift.** The date moves by one day, or people in two cities get two days. No swap can do
+  that. The desk saw it (`desk-notes.json`, `oneDayMove`), but the subject line merged it anyway.
+
+## Counting
+
+- The export pages overlap: the same report id can come twice. Count each id once.
+- `meta.intakeTag` is a guess from the reporter's browser. The cause comes from the tenant, its
+  booking form and the channel ([causes.ts](/kb/triage/dedupe)). Do not count by tag.
+- The table is built from the data on every render. If the desk merges more reports into #4471,
+  the counts move with them.
+
+<RenderStamp {signature} />
