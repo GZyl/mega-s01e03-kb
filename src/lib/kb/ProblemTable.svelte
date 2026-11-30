@@ -8,19 +8,21 @@
   type Problem = { key: string; label: string; issue: string };
   let { ticket, problems }: { ticket: number; problems: Problem[] } = $props();
 
-  // A report the desk read as a one-day move is its own problem: a day/month swap cannot move a date by one day.
-  const problemOf = (r: Report): string =>
-    notes.oneDayMove.includes(r.id) ? 'one-day' : (causeOf(r, tenantOf(r)) ?? 'unplaced');
+  // Counted as the kb counts: by cause (tenant and channel). A report the desk read as a one-day move
+  // stays counted where it is filed, and also makes up its own problem, 'one-day'.
+  const inProblem = (r: Report, key: string): boolean =>
+    key === 'one-day' ? notes.oneDayMove.includes(r.id) : (causeOf(r, tenantOf(r)) ?? 'unplaced') === key;
 
   const merged = $derived(uniqueById(reports as Report[]).filter((r) => r.mergedInto === ticket));
   const rows = $derived(
     problems.map((p) => {
-      const rs = merged.filter((r) => problemOf(r) === p.key);
+      const rs = merged.filter((r) => inProblem(r, p.key));
       const days = rs.map((r) => r.receivedAt.slice(0, 10)).sort();
       return { ...p, count: rs.length, tenants: new Set(rs.map((r) => r.tenant)).size, first: days[0], last: days[days.length - 1] };
     }),
   );
-  const placed = $derived(rows.reduce((n, r) => n + r.count, 0));
+  const placed = $derived(merged.filter((r) => problems.some((p) => p.key !== 'one-day' && inProblem(r, p.key))).length);
+  const oneDay = $derived(merged.filter((r) => notes.oneDayMove.includes(r.id)));
 </script>
 
 <p class="sum">
@@ -45,6 +47,10 @@
   </tbody>
 </table>
 
+{#if oneDay.length}
+  <p class="note">{oneDay.length} one-day reports are also counted under the cause they are filed by tenant.</p>
+{/if}
+
 {#if placed !== merged.length}
   <p class="warn">{merged.length - placed} reports fit none of these problems. Read them before you trust this table.</p>
 {/if}
@@ -52,4 +58,5 @@
 <style>
   .sum { font-size: 1.1rem; }
   .warn { color: var(--warn); font-weight: 600; }
+  .note { color: var(--muted); font-size: 0.85em; }
 </style>
