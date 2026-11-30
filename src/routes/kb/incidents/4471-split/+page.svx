@@ -4,7 +4,7 @@ title: '#4471 · three problems, not one'
 owner: GZyl
 status: open
 reviewed: 2026-11-30
-signature: GZyl
+signature: v1.eyJzdWIiOiIyMjE5IiwiYXVkIjoiY2hhbGxlbmdlOndoYXQtaXQtc2hvd3MiLCJpYXQiOjE3OTYwNjUyNjMsImV4cCI6MTc5NjE1MTY2M30.pYIEt_OaQq4yY9ySDRG3y4pfRXMDx6YAbZM5ULemF0Y
 ---
 
 <script>
